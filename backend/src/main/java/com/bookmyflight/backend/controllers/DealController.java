@@ -10,7 +10,6 @@ import java.util.List;
 
 @RestController
 @RequestMapping("/api/deals")
-@CrossOrigin(origins = "*")
 public class DealController {
     
     @Autowired

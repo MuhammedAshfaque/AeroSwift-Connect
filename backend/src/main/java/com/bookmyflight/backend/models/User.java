@@ -1,5 +1,6 @@
 package com.bookmyflight.backend.models;
 
+import com.fasterxml.jackson.annotation.JsonIgnore;
 import jakarta.persistence.*;
 
 @Entity
@@ -12,6 +13,7 @@ public class User {
     @Column(unique = true)
     private String email;
 
+    @JsonIgnore
     private String password;
     private String name;
     private String role; // "USER" or "ADMIN"

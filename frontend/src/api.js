@@ -1,68 +1,97 @@
-const API_URL = 'http://localhost:8080/api';
+function normalizeApiUrl(rawUrl) {
+    if (!rawUrl) return 'http://localhost:8080/api';
+    const trimmed = rawUrl.trim().replace(/\/+$/, '');
+    const withProtocol = /^https?:\/\//i.test(trimmed) ? trimmed : `https://${trimmed}`;
+    return withProtocol.endsWith('/api') ? withProtocol : `${withProtocol}/api`;
+}
 
-export const login = async (credentials) => {
-    const res = await fetch(`${API_URL}/auth/login`, {
+const API_URL = normalizeApiUrl(import.meta.env.VITE_API_URL);
+
+function getAuthHeaders(extraHeaders = {}) {
+    try {
+        const savedUser = localStorage.getItem('user');
+        if (savedUser) {
+            const parsed = JSON.parse(savedUser);
+            if (parsed?.token) {
+                return { ...extraHeaders, Authorization: `Bearer ${parsed.token}` };
+            }
+        }
+    } catch {
+        localStorage.removeItem('user');
+    }
+    return extraHeaders;
+}
+
+async function requestJson(path, options = {}, errorMessage = 'Request failed', includeAuth = true) {
+    const headers = includeAuth ? getAuthHeaders(options.headers || {}) : (options.headers || {});
+    const res = await fetch(`${API_URL}${path}`, { ...options, headers });
+
+    if (!res.ok) {
+        let serverMessage = errorMessage;
+        try {
+            const errBody = await res.json();
+            if (errBody?.message) serverMessage = errBody.message;
+        } catch {
+            // Keep fallback error message
+        }
+
+        if (res.status === 401 && includeAuth) {
+            localStorage.removeItem('user');
+            window.dispatchEvent(new CustomEvent('auth:unauthorized'));
+            throw new Error(serverMessage || 'Session expired. Please log in again.');
+        }
+
+        if (res.status === 403) {
+            throw new Error(serverMessage || 'Access denied.');
+        }
+
+        throw new Error(serverMessage);
+    }
+
+    return res.json();
+}
+
+export const login = (credentials) =>
+    requestJson('/auth/login', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(credentials)
-    });
-    if (!res.ok) throw new Error('Invalid credentials');
-    return res.json();
-};
+    }, 'Invalid credentials', false);
 
-export const register = async (userData) => {
-    const res = await fetch(`${API_URL}/auth/register`, {
+export const register = (userData) =>
+    requestJson('/auth/register', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(userData)
-    });
-    if (!res.ok) throw new Error('Registration failed. Email might already exist.');
-    return res.json();
-};
+    }, 'Registration failed. Email might already exist.', false);
 
-export const fetchFlights = async () => {
-    const res = await fetch(`${API_URL}/flights`);
-    return res.json();
-};
+export const fetchFlights = () => requestJson('/flights', {}, 'Failed to fetch flights', false);
 
-export const searchRoutes = async (source, destination) => {
-    const res = await fetch(`${API_URL}/flights/search?source=${source}&destination=${destination}`);
-    return res.json();
-};
+export const searchRoutes = (source, destination) =>
+    requestJson(`/flights/search?source=${encodeURIComponent(source)}&destination=${encodeURIComponent(destination)}`, {}, 'Failed to search routes', false);
 
-export const createFlight = async (flight) => {
-    const res = await fetch(`${API_URL}/flights`, {
+export const createFlight = (flight) =>
+    requestJson('/flights', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(flight)
-    });
-    return res.json();
-};
+    }, 'Error adding flight');
 
-export const createDeal = async (deal) => {
-    const res = await fetch(`${API_URL}/deals`, {
+export const createDeal = (deal) =>
+    requestJson('/deals', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(deal)
-    });
-    return res.json();
-};
+    }, 'Error creating deal');
 
-export const getActiveDeals = async () => {
-    const res = await fetch(`${API_URL}/deals/active`);
-    return res.json();
-};
+export const getActiveDeals = () => requestJson('/deals/active', {}, 'Failed to fetch active deals', false);
 
-export const createBooking = async (booking) => {
-    const res = await fetch(`${API_URL}/bookings`, {
+export const createBooking = (booking) =>
+    requestJson('/bookings', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(booking)
-    });
-    return res.json();
-};
+    }, 'Failed to create booking');
 
-export const getBookingHistory = async (email) => {
-    const res = await fetch(`${API_URL}/bookings/${email}`);
-    return res.json();
-};
+export const getBookingHistory = (email) =>
+    requestJson(`/bookings/${encodeURIComponent(email)}`, {}, 'Failed to load booking history');

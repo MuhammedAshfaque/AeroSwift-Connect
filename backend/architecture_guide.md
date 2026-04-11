@@ -60,7 +60,7 @@ You have successfully connected a relational database via the `src/main/resource
 ```properties
 spring.datasource.url=jdbc:postgresql://localhost:5432/BookMyFlight
 spring.datasource.username=postgres
-spring.datasource.password=***REMOVED***
+spring.datasource.password=your_password
 ```
 * **What this does:** It provides the Java Database Connectivity (JDBC) instructions. It tells Spring the database type (postgres), where it is located (`localhost`), the exact port (`5432`), and the target database name (`BookMyFlight`). The bottom two lines securely authenticate you.
 

@@ -1,1 +1,484 @@
+\documentclass[12pt,a4paper]{article}
+\usepackage[utf8]{inputenc}
+\usepackage{amsmath}
+\usepackage{graphicx}
+\usepackage[hidelinks]{hyperref}
+\usepackage{listings}
+\usepackage{color}
+\usepackage{geometry}
+\usepackage{caption}
+\usepackage{setspace}
+\usepackage{fancyhdr}
+\usepackage{tikz}
+\usetikzlibrary{shapes.geometric, arrows.meta, positioning, fit, calc}
 
+\definecolor{titleblue}{RGB}{0,51,153}
+
+% Page and margin setup for extended lengths
+\geometry{margin=1in}
+\setstretch{1.5}
+
+% Header/Footer
+\pagestyle{fancy}
+\fancyhf{}
+\fancyfoot[C]{\thepage}
+
+% Code snippet formatting
+\definecolor{codegreen}{rgb}{0,0.6,0}
+\definecolor{codegray}{rgb}{0.5,0.5,0.5}
+\definecolor{codepurple}{rgb}{0.58,0,0.82}
+\definecolor{backcolour}{rgb}{0.95,0.95,0.92}
+
+\lstdefinestyle{mystyle}{
+    backgroundcolor=\color{backcolour},   
+    commentstyle=\color{codegreen},
+    keywordstyle=\color{magenta},
+    numberstyle=\tiny\color{codegray},
+    stringstyle=\color{codepurple},
+    basicstyle=\ttfamily\footnotesize,
+    breakatwhitespace=false,         
+    breaklines=true,                 
+    captionpos=b,                    
+    keepspaces=true,                 
+    numbers=left,                    
+    numbersep=5pt,                  
+    showspaces=false,                
+    showstringspaces=false,
+    showtabs=false,                  
+    tabsize=2
+}
+
+\lstset{style=mystyle}
+
+\begin{document}
+
+% --- TITLE PAGE ---
+\begin{titlepage}
+    \begin{tikzpicture}[remember picture,overlay]
+        \draw[line width=3pt,color=titleblue] 
+            ($(current page.north west) + (1.5cm,-1.5cm)$) 
+            rectangle 
+            ($(current page.south east) + (-1.5cm,1.5cm)$);
+        \draw[line width=1pt,color=titleblue!60] 
+            ($(current page.north west) + (1.65cm,-1.65cm)$) 
+            rectangle 
+            ($(current page.south east) + (-1.65cm,1.65cm)$);
+    \end{tikzpicture}
+
+    \centering
+    \vspace*{2.5cm}
+
+    {\fontsize{22}{26}\selectfont\sffamily\bfseries\color{black!75} DEPARTMENT OF COMPUTER SCIENCE}\\[1.5cm]
+
+    {\fontsize{28}{36}\selectfont\bfseries\color{titleblue} Internet Technology Lab}\\[0.6em]
+    {\LARGE\itshape Comprehensive Project Report}
+
+    \vspace{2cm}
+    
+    \begin{tikzpicture}
+       \node[draw=titleblue, fill=blue!5, rounded corners=12pt, inner sep=20pt] {
+           \begin{minipage}{0.75\textwidth}
+               \centering
+               {\LARGE\bfseries Assignment 4}\\[0.6em]
+               {\Large\bfseries Topic: Book My Flight End-to-End System}
+           \end{minipage}
+       };
+    \end{tikzpicture}
+
+    \vfill
+
+    \begin{flushleft}
+    \hspace{2.5cm}
+    \renewcommand{\arraystretch}{1.5}
+    \begin{tabular}{@{}l l@{}}
+        \multicolumn{2}{@{}l}{\Large \textbf{Submitted By:}} \\[0.5em]
+        \textbf{Name:} & \textbf{SK MD ASHFAQUE} \\
+        \textbf{Roll No.:} & \textbf{302410501005} \\
+        \textbf{Class:} & BCSE III (A1) \\
+        \textbf{Year:} & 2026 \\
+    \end{tabular}
+    \end{flushleft}
+
+    \vspace{2.5cm}
+\end{titlepage}
+
+\newpage
+\begin{center}
+    \vspace*{1.5cm}
+    \begin{tikzpicture}
+        \node[fill=titleblue!10, draw=titleblue, rounded corners=8pt, inner sep=15pt] {\Huge\bfseries\color{titleblue} Table of Contents};
+    \end{tikzpicture}
+\end{center}
+\vspace{0.5cm}
+\begingroup
+\renewcommand\contentsname{}
+\vspace{-1.5cm}
+\tableofcontents
+\endgroup
+\newpage
+
+% --- SECTION 1: INTRODUCTION ---
+\section{Abstract \& Introduction}
+\subsection{Overview}
+"Book My Flight" is an advanced, comprehensive full-stack application designed to provide users with a flawless flight booking experience. The primary aim of this system is to equip travelers with a smart routing engine that can find complex, multi-stop itineraries whenever direct flights are not an option. Moreover, it includes a robust and secure Admin panel that allows airline personnel to manage database entries seamlessly and to introduce time-limited Flash Deals to boost ticket purchases.
+
+\subsection{Goal \& Objectives}
+The fundamental aims formulating this application encompass the following:
+\begin{enumerate}
+    \item \textbf{Intelligent Pathfinding Engine:} Users only need to input their source and destination. The intelligent server-side algorithm then links possible routes via intermediate hubs (for example, Kolkata $\rightarrow$ Delhi $\rightarrow$ Mumbai). Pricing and financial attributes are standardized in Indian Rupees (INR) across the entire system.
+    \item \textbf{Time-Bound Flash Offers:} The software can dynamically adjust ticket prices globally whenever an authorized admin triggers a flash sale (e.g., a 10-minute 40\% discount).
+    \item \textbf{Fortified Administrative Access:} Regular users are completely isolated from system controls. Only verified personnel with dedicated credentials (`admin@bookmyflight.com`) can view, modify, or inject new flight and deal data into the core application.
+    \item \textbf{Transaction History Logging:} Registered passenger accounts are given the functionality to maintain a permanent record of all their past flight bookings and itineraries.
+\end{enumerate}
+
+\newpage
+
+% --- SECTION 2: TECH STACK ---
+\section{Technology Stack \& Foundations}
+
+\subsection{Spring Boot 3.2 (Java 21)}
+The backend architecture of the platform is built upon the robust Spring Boot framework. By utilizing the newest LTS version (Java 21), the application takes advantage of optimized garbage collection and virtual threads to handle high loads. HTTP endpoints are exposed using Spring Web, while database interactions and object-relational mapping are seamlessly handled by Spring Data JPA.
+
+\subsection{React 19 \& Vite}
+On the client side, the application utilizes modern React 19 methodologies, primarily focusing on functional components and hooks. The project is bundled using Vite, resulting in lightning-fast hot modular reloading and native ESM support. For styling, instead of relying on external libraries like Tailwind, the interface employs custom CSS rooted in the modern "Glassmorphism" UI paradigm.
+
+\subsection{PostgreSQL}
+For data storage, PostgreSQL was chosen over other alternatives due to its strict adherence to ACID properties, consistency in relational data modeling, and overall transactional integrity.
+
+\begin{figure}[htbp]
+    \centering
+    \vspace{1cm}
+    \begin{tikzpicture}[
+        node distance=2cm and 2cm,
+        box/.style={rectangle, draw=blue!60, fill=blue!5, very thick, minimum width=3cm, minimum height=1.5cm, align=center, rounded corners=2mm},
+        db/.style={cylinder, draw=black, thick, aspect=0.25, minimum height=2cm, minimum width=2.5cm, shape border rotate=90, fill=gray!10, align=center},
+        arrow/.style={-{Stealth[scale=1.2]}, thick, draw=gray!80}
+    ]
+    
+    % Nodes
+    \node[box] (react) {React 19 Frontend\\(Vite + React Router)};
+    \node[box, right=of react] (api) {RESTful API\\(HTTP / JSON)};
+    \node[box, right=of api] (spring) {Spring Boot Backend\\(Tomcat Server)};
+    \node[box, below=of spring] (jpa) {Spring Data JPA\\(Hibernate ORM)};
+    \node[db, below=of jpa] (postgres) {PostgreSQL\\Database};
+    
+    % Arrows
+    \draw[arrow] (react) -- node[above, font=\footnotesize] {Axios/Fetch} (api);
+    \draw[arrow] (api) -- (spring);
+    \draw[arrow] (spring) -- node[right, font=\footnotesize] {Service / Repo calls} (jpa);
+    \draw[arrow] (jpa) -- node[right, font=\footnotesize] {JDBC DDL/DML} (postgres);
+    
+    % Bi-directional return markers
+    \draw[dashed, ->, draw=gray!80, thick] (postgres.160) to[bend left=20] (jpa.200);
+    \draw[dashed, ->, draw=gray!80, thick] (spring.160) to[bend left=20] (api.20);
+    \draw[dashed, ->, draw=gray!80, thick] (api.160) to[bend left=20] (react.20);
+
+    \end{tikzpicture}
+    \caption{System Architecture Flowchart illustrating Frontend, API, and DB layout.}
+    \label{fig:architecture}
+    \vspace{1cm}
+\end{figure}
+
+\newpage
+
+% --- SECTION 3: SYSTEM DESIGN & PATTERNS ---
+\section{Software Design Patterns}
+
+To ensure maintainability and a clean codebase architecture, the project implements several established Object-Oriented design patterns, separating distinct concerns into their respective tiers.
+
+\subsection{Repository Pattern}
+The Repository pattern serves as the bridge between the application's core logic and the SQL data store. By abstracting lower-level JDBC connections via Spring Data JPA, services such as the `UserService` only interact with the `UserRepository` to manipulate data. This fundamentally decouples database operations from presentation logic.
+
+\begin{lstlisting}[language=Java, caption=Abstracted User Repository via JPA]
+@Repository
+public interface UserRepository extends JpaRepository<User, Long> {
+    Optional<User> findByEmail(String email);
+}
+\end{lstlisting}
+
+\subsection{Service Facade Pattern}
+The application's controllers are strictly restricted to capturing and returning HTTP request and response structures. Intricate calculations, route generation, and constraint validations are enclosed within the Service layer (such as in `RoutingService.java`). The controller simply interfaces with this facade without needing to understand the underlying implementation, keeping the API layer lightweight and clean.
+
+\subsection{Data Transfer Object (DTO) Pattern}
+Transmitting complete database entity models directly to a web client is considered a significant security vulnerability, potentially exposing password hashes or secure foreign keys. To combat this, Data Transfer Objects (DTOs) are crafted to act as a secure buffer, carrying only the exactly required attributes over the network.
+
+\subsection{RESTful API Interfacing}
+The coordination between the backend facade and the frontend application relies on state-less, REST-driven controllers, grouping distinct capabilities strictly under the \texttt{/api/*} prefixes.
+
+\begin{table}[htbp]
+    \centering
+    \caption{Core API Endpoint Definitions \& Methods}
+    \vspace{0.3cm}
+    \renewcommand{\arraystretch}{1.5}
+    \begin{tabular}{|p{2.5cm}|p{5cm}|p{7cm}|}
+        \hline
+        \textbf{HTTP Method} & \textbf{Endpoint Path} & \textbf{Controller Action} \\
+        \hline
+        POST & \texttt{/api/auth/login} & Validates credentials and Admin overrides \\
+        POST & \texttt{/api/auth/register} & Appends new user profiles to database \\
+        GET & \texttt{/api/flights/search} & Triggers DFS algorithm for route building \\
+        POST & \texttt{/api/deals} & Generates timed \texttt{Deal} mappings \\
+        GET & \texttt{/api/deals/active} & Filters active flash deals from JVM memory \\
+        \hline
+    \end{tabular}
+    \label{tab:api_endpoints}
+\end{table}
+
+\newpage
+
+% --- SECTION 4: DATABASE SCHEMATICS ---
+\section{Database Engineering \& Schematics}
+
+Taking advantage of Hibernate's DDL features (`ddl-auto=update`), the core database tables and columns are dynamically mapped and instantiated in PostgreSQL strictly through Java persistence annotations, removing the need for manual SQL scripts.
+
+\subsection{Entity Relationship Mapping}
+The relationships linking users, bookings, flights, and deals are structured with normalization in mind. 
+
+\begin{figure}[htbp]
+    \centering
+    \vspace{1cm}
+    \begin{tikzpicture}[
+        node distance=2.5cm and 3cm,
+        entity/.style={rectangle, draw=blue!80, fill=blue!10, very thick, minimum width=2.5cm, minimum height=1cm, align=center, rounded corners, font=\bfseries},
+        relation/.style={diamond, draw=red!70, fill=red!10, very thick, minimum width=2.5cm, minimum height=1.5cm, align=center, font=\itshape\small},
+        attribute/.style={ellipse, draw=green!60!black, fill=green!5, thick, inner sep=2pt, minimum width=1.5cm, align=center, font=\footnotesize},
+        line/.style={thick, draw=black!70}
+    ]
+    
+    % Entities
+    \node[entity] (users) {User};
+    \node[entity, right=4cm of users] (bookings) {Booking};
+    \node[entity, below=3cm of bookings] (flights) {Flight};
+    \node[entity, left=4cm of flights] (deals) {Deal};
+    
+    % Relations correctly centered
+    \node[relation] at ($(users)!0.5!(bookings)$) (makes) {Makes};
+    \node[relation] at ($(bookings)!0.5!(flights)$) (includes) {Includes};
+    \node[relation] at ($(flights)!0.5!(deals)$) (has) {Has};
+    
+    % Connectors with explicit Cardinalities
+    \draw[line] (users) -- node[above, font=\small\bfseries] {1} (makes);
+    \draw[line] (makes) -- node[above, font=\small\bfseries] {N} (bookings);
+    
+    \draw[line] (bookings) -- node[right, font=\small\bfseries] {M} (includes);
+    \draw[line] (includes) -- node[right, font=\small\bfseries] {N} (flights);
+    
+    \draw[line] (flights) -- node[above, font=\small\bfseries] {1} (has);
+    \draw[line] (has) -- node[above, font=\small\bfseries] {N} (deals);
+    
+    % Attributes mapping
+    \node[attribute, above left=0.4cm and 0.4cm of users] (uid) {\underline{id}};
+    \node[attribute, above right=0.4cm and 0.1cm of users] (email) {email};
+    \draw[line] (users) -- (uid);
+    \draw[line] (users) -- (email);
+
+    \node[attribute, above right=0.4cm and 0.4cm of bookings] (bid) {\underline{id}};
+    \node[attribute, above left=0.4cm and 0.1cm of bookings] (cost) {cost};
+    \draw[line] (bookings) -- (bid);
+    \draw[line] (bookings) -- (cost);
+    
+    \node[attribute, below right=0.4cm and 0.4cm of flights] (fid) {\underline{id}};
+    \node[attribute, right=0.6cm of flights] (orig) {origin};
+    \draw[line] (flights) -- (fid);
+    \draw[line] (flights) -- (orig);
+    
+    \node[attribute, below left=0.4cm and 0.4cm of deals] (did) {\underline{id}};
+    \node[attribute, below right=0.4cm and 0.1cm of deals] (disc) {discount};
+    \draw[line] (deals) -- (did);
+    \draw[line] (deals) -- (disc);
+
+    \end{tikzpicture}
+    \caption{Conceptual Entity-Relationship Diagram detailing attributes, entities, and correct cardinalities.}
+    \label{fig:er_diagram}
+    \vspace{1cm}
+\end{figure}
+
+\subsection{Hibernate Translation Details}
+
+Since indirect or connecting flight routes involve varying amounts of layovers, a specialized Many-to-Many associative relationship avoids unnormalized tables. If a passenger reserves a trip consisting of multiple flights, the application supplies an array of entity IDs that JPA translates into a designated junction table operation:
+
+\begin{lstlisting}[language=Java, caption=JPA Join Table for Multi-Leg Bookings]
+@ManyToMany(fetch = FetchType.EAGER)
+@JoinTable(
+    name = "booking_flights",
+    joinColumns = @JoinColumn(name = "booking_id"),
+    inverseJoinColumns = @JoinColumn(name = "flight_id")
+)
+private List<Flight> flights;
+\end{lstlisting}
+
+\newpage
+
+% --- SECTION 5: AUTHENTICATION ---
+\section{Authentication Security Model}
+The identity verification process is secured using Spring Security with stateless HMAC-SHA256 Bearer tokens (\texttt{TokenService}) and \texttt{BCryptPasswordEncoder} password hashing. This distinguishes between everyday passenger accounts stored in PostgreSQL and an environment-configured administrator account (\texttt{APP\_ADMIN\_EMAIL} and \texttt{APP\_ADMIN\_PASSWORD} or \texttt{APP\_ADMIN\_PASSWORD\_HASH}).
+
+\subsection{Role-Based Access Control}
+Role-protected endpoints enforce authorization on the server via \texttt{SecurityFilterChain}: administrative mutations (\texttt{POST /api/flights} and \texttt{POST /api/deals}) require \texttt{ROLE\_ADMIN}, while booking operations enforce authenticated ownership checks.
+
+\begin{lstlisting}[language=Java, caption=BCrypt and Environment-Configured Admin Login in AuthController]
+@PostMapping("/login")
+public ResponseEntity<AuthResponse> login(@RequestBody AuthRequest request) {
+    String normalizedEmail = request.getEmail().trim().toLowerCase(Locale.ROOT);
+    if (isConfiguredAdminEmail(normalizedEmail)
+            && effectiveAdminPasswordHash != null
+            && passwordEncoder.matches(request.getPassword(), effectiveAdminPasswordHash)) {
+        String token = tokenService.generateToken(normalizedEmail, "ADMIN");
+        return ResponseEntity.ok(new AuthResponse(
+                normalizedEmail, "Admin", "ADMIN", token, "Login successful"));
+    }
+
+    Optional<User> userOpt = userRepository.findByEmailIgnoreCase(normalizedEmail);
+    // ... BCrypt verification and token issuance
+}
+\end{lstlisting}
+
+
+
+\newpage
+
+% --- SECTION 6: ALGORITHMIC GRAPH TRAVERSAL ---
+\section{Deep-Dive: Route Searching Algorithm}
+
+The foundational intelligence behind the flight suggestion engine relies on a custom **Depth-First Search (DFS)** procedure operating within the server's running memory. Instead of forcing database joins, the system dynamically plots sequential connection points to link destinations that don't have direct, non-stop flight paths available.
+
+\subsection{Graph Representation Strategy}
+By extracting standard flight records, the utility instantaneously formulates an Adjacency List representation structure leveraging Java's robust Maps. Here, the geographical airports serve as vertices, while traversing flights reflect directed edges equipped with financial cost weights representing base airfare.
+
+\begin{lstlisting}[language=Java, caption=Assembling The Search Graph Adjacency Mapping]
+Map<String, List<Flight>> graph = new HashMap<>();
+for(Flight f : allFlights) {
+    String srcKey = f.getSource().toLowerCase().trim();
+    graph.computeIfAbsent(srcKey, k -> new ArrayList<>()).add(f);
+}
+\end{lstlisting}
+
+The utilization of string normalization (`.toLowerCase().trim()`) proved critical during the development phase. Initial testing revealed that irregular data entries involving spaces or erratic capitalization produced fragmented graph branches, causing erroneous "No flights found" results. Adding standard normalization prevents input inconsistencies.
+
+\subsection{Algorithm Execution}
+\begin{lstlisting}[language=Java, caption=Recursive Depth First Graph Evaluation]
+private void dfs(String current, String dest, Map<String, List<Flight>> graph, Map<Long, Double> discountMap, List<Flight> path, Set<String> visited, List<RouteResponse> results, double currentCost, int depth) {
+    
+    if (current.equals(dest) && path.size() > 0) {
+        results.add(new RouteResponse(new ArrayList<>(path), currentCost));
+        return;
+    }
+    if (depth >= 3) return; // Limit to 3 flights maximum
+    
+    visited.add(current);
+    List<Flight> neighbors = graph.getOrDefault(current, new ArrayList<>());
+    
+    for(Flight f : neighbors) {
+        String nextDest = f.getDestination().toLowerCase().trim();
+        if (!visited.contains(nextDest)) {
+            path.add(f);
+            double originalPrice = f.getPrice();
+            double discount = discountMap.getOrDefault(f.getId(), 0.0);
+            double priceToCharge = originalPrice * (1.0 - (discount / 100.0));
+            dfs(nextDest, dest, graph, discountMap, path, visited, results, currentCost + priceToCharge, depth + 1);
+            path.remove(path.size() - 1); 
+        }
+    }
+    visited.remove(current);
+}
+\end{lstlisting}
+
+
+
+\newpage
+
+% --- SECTION 7: TIMED FLASH DEAL STRATEGY ---
+\section{Time Limit Deal Strategy \& Management}
+
+Overwriting default pricing in the database directly for temporary discounts causes irreversible loss of original cost baselines. "Book My Flight" circumvents this by attaching secondary \texttt{Deal} entities that expire. Whenever a special short-term sale is instantiated (e.g., a 10-minute festive offer) by the administrative team, an expiring timestamp object bonds to that particular route seamlessly.
+
+\subsection{Backend Expiration Isolation Strategy}
+Evaluating time configurations spanning diverse local geographic clocks against a SQL server instance often leads to confusing false-expirations or extended deal scopes. To counter timezone-related calculation bugs, the `DealService` loads raw deal configurations into context and calculates expiry validation independently utilizing the absolute master server's JVM clock:
+
+\begin{lstlisting}[language=Java, caption=Immutable JVM Time Filtering for Deal Validity]
+public List<Deal> getActiveDeals() {
+    LocalDateTime now = LocalDateTime.now();
+    return dealRepository.findAll().stream()
+            .filter(d -> d.getEndTime() != null 
+                      && d.getEndTime().isAfter(now))
+            .toList();
+}
+\end{lstlisting}
+
+\subsection{Frontend Dynamic Deal Banners}
+React handles visually decorating applied flights natively on the browser interface. It completely eliminates the architectural need to query the database repeatedly to figure out which visual components need highlight colors inside `Home.jsx`. 
+
+Because the backend payload returns both normal and discounted rates simultaneously, the client calculates discount margins locally with a tiny fragment of JavaScript logic:
+
+\begin{lstlisting}[language=Java, caption=React Dynamic DOM Display Logic for Discounts]
+const baseTotal = route.flights.reduce((sum, f) => sum + f.price, 0);
+const discountPercentage = baseTotal > route.totalCost ? 
+      Math.round(((baseTotal - route.totalCost) / baseTotal) * 100) : 0;
+
+{discountPercentage > 0 && (
+    <div style={{
+        position: 'absolute', top: 0, 
+        background: 'linear-gradient(90deg, #ff007f 0%, #8a2be2 100%)',
+        color: 'white', fontWeight: 'bold'
+    }}>
+        [HOT]  {discountPercentage}% OFF - Flash Deal Applied!
+    </div>
+)}
+\end{lstlisting}
+
+
+
+\newpage
+
+% --- SECTION 8: ADMINISTRATION ---
+\section{Administrative Console Operations}
+Data manipulation components require strict routing safeguards. Any standard consumer attempting to land on the `/admin` URL parameter is instantly forcibly redirected to the landing page courtesy of React Router protection logic (`<Navigate to="/" />`).
+
+For validated executives, the dashboard is cleanly partitioned. Administrators hold the power to add, edit, or wipe global flight nodes entirely. Additionally, a dedicated pane pulls live database statistics indicating total active flights to rapidly grant or withdraw temporary price adjustments. Everything functions with customized strings specifically designed to present Indian Rupee (INR) monetary markings across the board rather than foreign exchange.
+
+
+
+The frontend interface dynamically updates sale timers visibly to the manager, assuring the team retains clear visibility of exactly which routes remain under special promotional rules without triggering overlapping conflicts.
+
+
+
+
+\newpage
+
+% --- SECTION 9: BOOKINGS ---
+\section{Booking Operations \& History}
+Finalized reservations construct specialized data transactions internally to maintain historical user ledgers. When a passenger selects a valid set of graph nodes (from direct routes to deep multi-node connecting segments), a concise compilation of flight IDs alongside the authenticated user's email generates a clean `BookingRequest` HTTP POST payload directed back to the Java servlet.
+
+
+
+\newpage
+
+% --- SECTION 10: USER AESTHETICS ---
+\section{User Aesthetics \& Glassmorphism Interface}
+
+To provide a distinct and premium visual flair, the application shuns common templates like Bootstrap entirely in favor of an intricate design model termed "Glassmorphism." 
+
+This aesthetic leverages advanced CSS structural properties like `backdrop-filter` combined with subtle layer transparency applied across moving gradient fields. The browser computationally renders background blurs behind interface widgets to replicate the physical optical properties of frosted, polished glass surfaces interacting with light sources.
+
+\begin{lstlisting}[language=HTML, caption=Translating Glassmorphism with CSS Base Components]
+.glass-panel {
+  background: var(--glass-bg);
+  backdrop-filter: blur(15px);
+  border: 1px solid var(--glass-border);
+  border-radius: 15px;
+  padding: 30px;
+  box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.37);
+  animation: fadeIn 0.5s ease-out;
+}
+\end{lstlisting}
+
+\newpage
+
+% --- SECTION 11: CONCLUSION ---
+\section*{Conclusion \& Final Remarks}
+
+This project comprehensively demonstrates how back-end server frameworks interface efficiently against heavily decoupled browser-based UI frameworks. Beyond mere operation handling, "Book My Flight" merges classical Data Structures, Software Engineering paradigms, and responsive, interactive frontend aesthetics into a unified web product.
+
+Combining RESTful communication structures with raw Depth-First traversal logic actively illustrates how theoretical academic structures transpose seamlessly into engaging end-user commercial offerings.
+
+\end{document}
