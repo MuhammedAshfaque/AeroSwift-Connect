@@ -33,7 +33,7 @@ services:
       - key: SHOW_SQL
         value: "false"
       - key: CORS_ALLOWED_ORIGINS
-        value: https://bookmyflight-frontend.onrender.com,http://localhost:5173
+        value: https://aeroswift-connect.onrender.com,http://localhost:5173
       - key: APP_AUTH_SECRET
         generateValue: true
       - key: APP_ADMIN_EMAIL
@@ -42,7 +42,7 @@ services:
         sync: false
 
   - type: web
-    name: bookmyflight-frontend
+    name: aeroswift-connect
     runtime: static
     rootDir: frontend
     buildCommand: npm install && npm run build
